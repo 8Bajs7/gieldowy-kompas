@@ -37,7 +37,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1250px;mar
     </div>
   </section>
   <div class="live-status" role="status" aria-live="polite">
-    <div><strong id="liveLabel">Krypto: łączenie…</strong><div id="liveNote" style="color:var(--muted);margin-top:3px">Ceny BTC i ETH z CoinGecko. Punktacja nadal jest demonstracyjna.</div><div id="usLiveNote" style="color:var(--muted);margin-top:5px">Akcje USA: oczekiwanie na Twelve Data…</div></div>
+    <div><strong id="liveLabel">Krypto: łączenie…</strong><div id="liveNote" style="color:var(--muted);margin-top:3px">Ceny BTC i ETH z CoinGecko. Punktacja nadal jest demonstracyjna.</div><div id="usLiveNote" style="color:var(--muted);margin-top:5px">Akcje USA: oczekiwanie na Twelve Data…</div><div id="fundamentalsNote" style="color:var(--muted);margin-top:5px">Analiza fundamentalna: oczekiwanie na raporty SEC…</div></div>
     <button id="refreshLive" class="refresh-btn" type="button">↻ Odśwież ceny</button>
   </div>
   <section class="metrics">
@@ -106,9 +106,9 @@ const stocks=[
  {ticker:"DEMO10",name:"Polaris Materials",market:"Polska",exchange:"GPW · fikcyjna",style:"Mieszany",score:64,yield:2.7,growth:6.4,quality:16,growthPts:12,value:13,div:14,momentum:9,signal:"Monitoruj",signalType:"b-yellow",reason:["Ocena mieszana.","Brak wyraźnej przewagi w modelu.","Warto porównać z konkurentami."]},
  {ticker:"DEMO11",name:"Redwood Mobility",market:"USA",exchange:"NASDAQ · fikcyjna",style:"Wzrost",score:58,yield:0,growth:10.5,quality:14,growthPts:14,value:8,div:0,momentum:22,signal:"Podwyższone ryzyko",signalType:"b-red",reason:["Trend nie równoważy słabszej oceny jakości i wyceny.","W modelu brakuje dywidendy.","Potrzebna szczegółowa analiza finansowania i marż."]},
  {ticker:"DEMO12",name:"Continental Brands",market:"Globalny",exchange:"Global · fikcyjna",style:"Dywidenda",score:54,yield:6.2,growth:1.2,quality:13,growthPts:6,value:13,div:20,momentum:2,signal:"Podwyższone ryzyko",signalType:"b-red",reason:["Bardzo wysoka stopa dywidendy może być ostrzeżeniem.","Słaby trend i niski wzrost.","Nie zakładaj, że obecna wypłata będzie utrzymana."]},
- {ticker:"AAPL",name:"Apple",market:"USA",exchange:"NASDAQ · Twelve Data",style:"Wzrost",liveSymbol:"AAPL",priceCurrency:"USD",livePrice:null,priceFetchedAt:null,score:70,yield:0,growth:0,quality:0,growthPts:0,value:0,div:0,momentum:0,signal:"Cena z API",signalType:"b-green",reason:["Cena pobierana z Twelve Data.","Punktacja, wzrost i dywidenda w tej wersji są demonstracyjne.","Dostępność i opóźnienie notowań zależą od planu dostawcy."]},
- {ticker:"MSFT",name:"Microsoft",market:"USA",exchange:"NASDAQ · Twelve Data",style:"Wzrost",liveSymbol:"MSFT",priceCurrency:"USD",livePrice:null,priceFetchedAt:null,score:70,yield:0,growth:0,quality:0,growthPts:0,value:0,div:0,momentum:0,signal:"Cena z API",signalType:"b-green",reason:["Cena pobierana z Twelve Data.","Punktacja, wzrost i dywidenda w tej wersji są demonstracyjne.","Dostępność i opóźnienie notowań zależą od planu dostawcy."]},
- {ticker:"NVDA",name:"NVIDIA",market:"USA",exchange:"NASDAQ · Twelve Data",style:"Wzrost",liveSymbol:"NVDA",priceCurrency:"USD",livePrice:null,priceFetchedAt:null,score:70,yield:0,growth:0,quality:0,growthPts:0,value:0,div:0,momentum:0,signal:"Cena z API",signalType:"b-green",reason:["Cena pobierana z Twelve Data.","Punktacja, wzrost i dywidenda w tej wersji są demonstracyjne.","Dostępność i opóźnienie notowań zależą od planu dostawcy."]}
+ {ticker:"AAPL",name:"Apple",market:"USA",exchange:"NASDAQ · Twelve Data",style:"Wzrost",liveSymbol:"AAPL",priceCurrency:"USD",livePrice:null,priceFetchedAt:null,fundamentals:null,score:null,yield:0,growth:0,quality:0,growthPts:0,value:0,div:0,momentum:0,signal:"Cena z API",signalType:"b-green",reason:["Cena pobierana z Twelve Data.","Wskaźniki fundamentalne będą pobierane z raportów SEC; wycena i dywidendy nie są jeszcze oceniane.","Dostępność i opóźnienie notowań zależą od planu dostawcy."]},
+ {ticker:"MSFT",name:"Microsoft",market:"USA",exchange:"NASDAQ · Twelve Data",style:"Wzrost",liveSymbol:"MSFT",priceCurrency:"USD",livePrice:null,priceFetchedAt:null,fundamentals:null,score:null,yield:0,growth:0,quality:0,growthPts:0,value:0,div:0,momentum:0,signal:"Cena z API",signalType:"b-green",reason:["Cena pobierana z Twelve Data.","Wskaźniki fundamentalne będą pobierane z raportów SEC; wycena i dywidendy nie są jeszcze oceniane.","Dostępność i opóźnienie notowań zależą od planu dostawcy."]},
+ {ticker:"NVDA",name:"NVIDIA",market:"USA",exchange:"NASDAQ · Twelve Data",style:"Wzrost",liveSymbol:"NVDA",priceCurrency:"USD",livePrice:null,priceFetchedAt:null,fundamentals:null,score:null,yield:0,growth:0,quality:0,growthPts:0,value:0,div:0,momentum:0,signal:"Cena z API",signalType:"b-green",reason:["Cena pobierana z Twelve Data.","Wskaźniki fundamentalne będą pobierane z raportów SEC; wycena i dywidendy nie są jeszcze oceniane.","Dostępność i opóźnienie notowań zależą od planu dostawcy."]}
 ];
 // Dodatkowe instrumenty są fikcyjne i służą wyłącznie do demonstracji interfejsu.
 stocks.push(
@@ -126,18 +126,18 @@ const $=id=>document.getElementById(id);
 function pct(v){return Number(v).toLocaleString("pl-PL",{maximumFractionDigits:1})+"%"}
 function visibleStocks(){let q=$("search").value.toLowerCase().trim(),t=$("type").value,m=$("market").value,s=$("style").value,sort=$("sort").value;
  let list=stocks.filter(x=>(!q||(x.name+" "+x.ticker).toLowerCase().includes(q))&&(t==="all"||x.type===t)&&(m==="all"||x.market===m)&&(s==="all"||x.style===s));
- list.sort((a,b)=>sort==="yield"?b.yield-a.yield:sort==="growth"?b.growth-a.growth:sort==="name"?a.name.localeCompare(b.name):b.score-a.score);
+ list.sort((a,b)=>sort==="yield"?b.yield-a.yield:sort==="growth"?b.growth-a.growth:sort==="name"?a.name.localeCompare(b.name):(b.score??-1)-(a.score??-1));
  return list}
-function renderRows(){let list=visibleStocks();$("countLabel").textContent=list.length+" wyników";$("totalCount").textContent=stocks.length;$("highCount").textContent=stocks.filter(x=>x.score>=80).length;$("watchCount").textContent=watch.size;
+function renderRows(){let list=visibleStocks();$("countLabel").textContent=list.length+" wyników";$("totalCount").textContent=stocks.length;$("highCount").textContent=stocks.filter(x=>x.score!=null&&x.score>=80).length;$("watchCount").textContent=watch.size;
  if(!list.length){$("rows").innerHTML='<tr><td colspan="7" class="empty">Nie znaleziono spółek. Zmień wyszukiwanie lub filtry.</td></tr>';return}
- $("rows").innerHTML=list.map(x=>`<tr class="${x.ticker===selected?'selected':''}" data-ticker="${x.ticker}"><td><div class="company"><div class="ticker-icon">${x.type==="Krypto"?"₿":x.type==="ETF"?"E":x.liveSymbol?"$":x.ticker.slice(-1)}</div><div><div class="company-name">${x.name}</div><div class="company-meta">${x.ticker} · ${x.style}</div></div></div></td><td>${x.type} · ${x.market}</td><td class="live-number">${x.type==="Krypto"?(x.livePrice==null?'—':x.livePrice.toLocaleString("pl-PL",{style:"currency",currency:"PLN",maximumFractionDigits:x.livePrice<10?4:2})+(cryptoDataFresh?'':' <span style="color:var(--yellow);font-size:10px">⚠ możliwie nieaktualna</span>')):(x.priceCurrency==="USD"?(x.livePrice==null?'—':x.livePrice.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2})):'—')}</td><td class="${x.change24==null?'':x.change24>=0?'change-up':'change-down'}">${x.type==="Krypto"&&x.change24!=null?pctSigned(x.change24):'—'}</td><td><div class="score">${x.score}<span style="font-size:10px;color:var(--muted)">/100</span></div><div class="scorebar"><span style="width:${x.score}%"></span></div></td><td>${x.yield===0?'—':pct(x.yield)}</td><td><span class="badge ${x.signalType}">${x.signal}</span></td></tr>`).join("");
+ $("rows").innerHTML=list.map(x=>`<tr class="${x.ticker===selected?'selected':''}" data-ticker="${x.ticker}"><td><div class="company"><div class="ticker-icon">${x.type==="Krypto"?"₿":x.type==="ETF"?"E":x.liveSymbol?"$":x.ticker.slice(-1)}</div><div><div class="company-name">${x.name}</div><div class="company-meta">${x.ticker} · ${x.style}</div></div></div></td><td>${x.type} · ${x.market}</td><td class="live-number">${x.type==="Krypto"?(x.livePrice==null?'—':x.livePrice.toLocaleString("pl-PL",{style:"currency",currency:"PLN",maximumFractionDigits:x.livePrice<10?4:2})+(cryptoDataFresh?'':' <span style="color:var(--yellow);font-size:10px">⚠ możliwie nieaktualna</span>')):(x.priceCurrency==="USD"?(x.livePrice==null?'—':x.livePrice.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2})):'—')}</td><td class="${x.change24==null?'':x.change24>=0?'change-up':'change-down'}">${x.type==="Krypto"&&x.change24!=null?pctSigned(x.change24):'—'}</td><td>${x.score==null?"Brak oceny":`<div class="score">${x.score}<span style="font-size:10px;color:var(--muted)">/100</span></div><div class="scorebar"><span style="width:${x.score}%"></span></div>`}</td><td>${x.yield===0?'—':pct(x.yield)}</td><td><span class="badge ${x.signalType}">${x.signal}</span></td></tr>`).join("");
  document.querySelectorAll("#rows tr[data-ticker]").forEach(tr=>tr.addEventListener("click",()=>{selected=tr.dataset.ticker;renderRows();renderDetail()}))}
-function renderDetail(){let x=stocks.find(a=>a.ticker===selected)||stocks[0];$("detail").innerHTML=`<div class="detail-top"><div><div class="detail-name">${x.name}</div><div class="detail-ticker">${x.ticker} · ${x.type||"Akcje"} · ${x.exchange} · ${x.market}</div></div><div style="text-align:right"><div class="detail-score">${x.score}/100</div><span class="badge ${x.signalType}">${x.signal}</span></div></div>
+function renderDetail(){let x=stocks.find(a=>a.ticker===selected)||stocks[0];$("detail").innerHTML=`<div class="detail-top"><div><div class="detail-name">${x.name}</div><div class="detail-ticker">${x.ticker} · ${x.type||"Akcje"} · ${x.exchange} · ${x.market}</div></div><div style="text-align:right"><div class="detail-score">${x.score==null?"—":x.score+"/100"}</div><span class="badge ${x.signalType}">${x.signal}</span></div></div>
  <div class="detail-grid"><div class="mini"><span>${x.type==="Krypto"?"Cena (PLN)":x.priceCurrency==="USD"?"Cena z API (USD)":"Modelowy wzrost"}</span><strong>${x.type==="Krypto"?(x.livePrice==null?"Ładowanie…":x.livePrice.toLocaleString("pl-PL",{style:"currency",currency:"PLN",maximumFractionDigits:x.livePrice<10?4:2})):x.priceCurrency==="USD"?(x.livePrice==null?"Oczekiwanie…":x.livePrice.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2})):pct(x.growth)}</strong></div><div class="mini"><span>${x.type==="Krypto"?"Zmiana 24 h":x.priceCurrency==="USD"?"Źródło":"Stopa dywidendy*"}</span><strong>${x.type==="Krypto"?(x.change24==null?"—":pctSigned(x.change24)):x.priceCurrency==="USD"?"Twelve Data":(x.yield?pct(x.yield):"—")}</strong></div><div class="mini"><span>${x.type==="Krypto"?"Zmiana 7 dni":x.priceCurrency==="USD"?"Pobrano":"Profil"}</span><strong>${x.type==="Krypto"?(x.change7==null?"—":pctSigned(x.change7)):x.priceCurrency==="USD"?(x.priceFetchedAt?formatSourceTime(x.priceFetchedAt):"—"):x.style}</strong></div></div>
- <div class="why"><strong>Co wpłynęło na ocenę demonstracyjną?</strong><ul><li>Jakość biznesu: ${x.quality}/25 pkt</li><li>Wzrost wyników: ${x.growthPts}/20 pkt</li><li>Atrakcyjność wyceny: ${x.value}/20 pkt</li><li>Dywidendy: ${x.div}/20 pkt</li><li>Trend cenowy: ${x.momentum}/15 pkt</li></ul><strong>Przykładowa interpretacja</strong><ul>${x.reason.map(r=>`<li>${r}</li>`).join("")}</ul></div>
+ <div class="why">${x.liveSymbol?(x.fundamentals?`<strong>Dane fundamentalne z raportów SEC (bez automatycznej oceny punktowej)</strong><ul><li>Wzrost przychodów r/r: ${x.fundamentals.revenueGrowth==null?"brak danych":pct(x.fundamentals.revenueGrowth)}</li><li>Przychody (rok ${x.fundamentals.revenueYear||"—"}): ${x.fundamentals.revenueLatest==null?"brak danych":Number(x.fundamentals.revenueLatest).toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0})}</li><li>Zysk netto: ${x.fundamentals.netIncomeLatest==null?"brak danych":Number(x.fundamentals.netIncomeLatest).toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0})}</li><li>Zmiana zysku netto r/r: ${x.fundamentals.netIncomeGrowth==null?"brak danych":pct(x.fundamentals.netIncomeGrowth)}</li><li>ROE: ${x.fundamentals.returnOnEquity==null?"brak danych":pct(x.fundamentals.returnOnEquity)}</li><li>Zobowiązania / aktywa: ${x.fundamentals.liabilitiesToAssets==null?"brak danych":pct(x.fundamentals.liabilitiesToAssets)}</li><li>Przepływy operacyjne: ${x.fundamentals.operatingCashFlow==null?"brak danych":x.fundamentals.operatingCashFlow.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0})}</li><li>Rok raportowy: ${x.fundamentals.fiscalYear||"—"}</li></ul><p>To raportowane dane finansowe, nie rekomendacja kupna lub sprzedaży. Wycena rynkowa i analiza dywidend nie są jeszcze uwzględnione.</p><small>Źródło: SEC EDGAR · ostatnia aktualizacja danych: ${formatSourceTime(x.fundamentals.retrievedAt)||"—"}</small>`:`<strong>Ocena fundamentalna USA</strong><p>${x.fundamentalsError||"Czekamy na dane z oficjalnych raportów finansowych SEC. Do czasu ich pobrania ocena nie jest wyświetlana."}</p>`):`<strong>Co wpłynęło na ocenę demonstracyjną?</strong><ul><li>Jakość biznesu: ${x.quality}/25 pkt</li><li>Wzrost wyników: ${x.growthPts}/20 pkt</li><li>Atrakcyjność wyceny: ${x.value}/20 pkt</li><li>Dywidendy: ${x.div}/20 pkt</li><li>Trend cenowy: ${x.momentum}/15 pkt</li></ul><strong>Przykładowa interpretacja</strong><ul>${x.reason.map(r=>`<li>${r}</li>`).join("")}</ul><p>Wynik i dane dla tego instrumentu są demonstracyjne.</p>`}</div>
  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:13px"><button id="watchToggle" class="field" style="background:${watch.has(x.ticker)?'#1b3925':'#0c130f'};border-color:${watch.has(x.ticker)?'#3b9b65':'var(--line)'};color:var(--text)">${watch.has(x.ticker)?"✓ Na liście obserwowanych":"+ Dodaj do obserwowanych"}</button><span class="sub" style="align-self:center">* Stopa dywidendy wyłącznie demonstracyjna.</span></div>`;
  $("watchToggle").addEventListener("click",()=>{if(watch.has(x.ticker))watch.delete(x.ticker);else watch.add(x.ticker);renderRows();renderDetail();renderWatch()})}
-function renderWatch(){let list=stocks.filter(x=>watch.has(x.ticker)).sort((a,b)=>b.score-a.score);$("watchlist").innerHTML=list.length?list.map(x=>`<div class="watch-item"><div><div class="watch-name">${x.name}</div><div class="watch-sub">${x.ticker} · ${x.market}</div></div><div class="watch-score">${x.score}/100</div></div>`).join(""):'<div class="sub">Lista jest pusta. Dodaj spółkę z rankingu.</div>';document.querySelectorAll("#watchCount").forEach(e=>e.textContent=watch.size)}
+function renderWatch(){let list=stocks.filter(x=>watch.has(x.ticker)).sort((a,b)=>(b.score??-1)-(a.score??-1));$("watchlist").innerHTML=list.length?list.map(x=>`<div class="watch-item"><div><div class="watch-name">${x.name}</div><div class="watch-sub">${x.ticker} · ${x.market}</div></div><div class="watch-score">${x.score==null?"Brak oceny":x.score+"/100"}</div></div>`).join(""):'<div class="sub">Lista jest pusta. Dodaj spółkę z rankingu.</div>';document.querySelectorAll("#watchCount").forEach(e=>e.textContent=watch.size)}
 function pctSigned(v){return (v>0?"+":"")+Number(v).toLocaleString("pl-PL",{maximumFractionDigits:2})+"%"}
 function formatSourceTime(value){
  if(!value)return null;
@@ -209,17 +209,59 @@ async function refreshUSStocks(){
    }
  }
  if(successes===liveStocks.length){
-   status.textContent="Akcje USA: ceny pobrane z Twelve Data · " + formatSourceTime(new Date().toISOString()) + ". Notowania mogą być opóźnione; oceny nadal demonstracyjne.";
+   status.textContent="Akcje USA: ceny pobrane z Twelve Data · " + formatSourceTime(new Date().toISOString()) + ". Notowania mogą być opóźnione; oceny fundamentalne są wstępne.";
  }else if(successes>0){
-   status.textContent="Akcje USA: pobrano część cen z Twelve Data. Niektóre ceny mogą być niedostępne; oceny nadal demonstracyjne.";
+   status.textContent="Akcje USA: pobrano część cen z Twelve Data. Niektóre ceny mogą być niedostępne; oceny fundamentalne są wstępne.";
  }else{
-   status.textContent="Akcje USA: nie udało się pobrać cen. Sprawdź połączenie i spróbuj ponownie; oceny nadal demonstracyjne.";
+   status.textContent="Akcje USA: nie udało się pobrać cen. Sprawdź połączenie i spróbuj ponownie; oceny fundamentalne są wstępne.";
  }
+}
+async function refreshUSFundamentals(){
+ const liveStocks=stocks.filter(x=>x.liveSymbol);
+ const status=$("fundamentalsNote");
+ status.textContent="Akcje USA: pobieranie cen i danych fundamentalnych…";
+ let successes=0;
+ for(const stock of liveStocks){
+   try{
+     const response=await fetch("https://gieldowy-kompas-fundamenty.lukasweihs.workers.dev/fundamentals?symbol="+encodeURIComponent(stock.liveSymbol),{headers:{accept:"application/json"},cache:"no-store"});
+     const data=await response.json();
+     if(!response.ok||data.symbol!==stock.liveSymbol||!data.revenue||!data.netIncome) throw new Error(data.error||"Odpowiedź SEC ma nieoczekiwany format");
+     // Map the actual response returned by the fundamentals Worker; it does not return a precomputed score.
+     stock.fundamentals={
+       revenueGrowth:data.revenue.growthPercent,
+       revenueLatest:data.revenue.latest,
+       revenueYear:data.revenue.year,
+       netIncomeLatest:data.netIncome.latest,
+       netIncomeGrowth:data.netIncome.growthPercent,
+       returnOnEquity:data.returnOnEquityPercent,
+       liabilitiesToAssets:data.liabilitiesToAssetsPercent,
+       operatingCashFlow:data.operatingCashFlow,
+       capitalExpenditures:data.capitalExpenditures,
+       fiscalYear:data.revenue.year||data.netIncome.year,
+       retrievedAt:new Date().toISOString(),
+       source:data.source||"SEC EDGAR Company Facts"
+     };
+     stock.score=null;
+     stock.fundamentalsError=null;
+     stock.signal="Dane SEC dostępne";
+     stock.signalType="b-blue";
+     stock.reason=["Dane pobrane z raportów finansowych SEC.","Wyświetlane są raportowane dane finansowe; punktacja nie jest jeszcze liczona.","To wstępny wskaźnik, nie indywidualna rekomendacja inwestycyjna."];
+     successes++;
+   }catch(err){
+     stock.fundamentalsError="Nie udało się pobrać danych z SEC. Sprawdź konfigurację SEC_USER_AGENT w Cloudflare Worker i spróbuj ponownie.";
+     stock.score=null;
+     stock.signal="Brak danych";
+     stock.signalType="b-yellow";
+   }
+ }
+ if(successes===liveStocks.length) status.textContent="Akcje USA: ceny z Twelve Data; wskaźniki fundamentalne z raportów SEC · aktualizacja "+formatSourceTime(new Date().toISOString())+". Ocena jest wstępna.";
+ else if(successes>0) status.textContent="Akcje USA: pobrano dane fundamentalne dla części spółek. Pozostałe oceny są ukryte, dopóki nie uda się potwierdzić danych.";
+ else status.textContent="Akcje USA: ceny mogą działać, ale nie udało się pobrać fundamentów SEC. Sprawdź ustawienie SEC_USER_AGENT w Cloudflare.";
 }
 async function refreshAllLiveData(){
  const button=$("refreshLive");
  button.disabled=true;button.textContent="Pobieranie…";
- try{ await Promise.all([refreshCrypto(),refreshUSStocks()]); }
+ try{ await Promise.all([refreshCrypto(),refreshUSStocks(),refreshUSFundamentals()]); }
  finally{ button.disabled=false;button.textContent="↻ Odśwież ceny";renderRows();renderDetail(); }
 }
 
