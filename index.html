@@ -229,10 +229,10 @@ async function refreshUSFundamentals(){
      // Map the actual response returned by the fundamentals Worker; it does not return a precomputed score.
     stock.fundamentals = {
   revenueGrowth: data.revenueGrowth,
-  revenueLatest: null,
+  revenueLatest: data.revenueLatest,
   revenueYear: data.fiscalYear,
-  netIncomeLatest: null,
-  netIncomeGrowth: null,
+  netIncomeLatest: data.netIncomeLatest,
+  netIncomeGrowth: data.netIncomeGrowth,
   netMargin: data.netMargin,
   returnOnEquity: data.returnOnEquityPercent,
   liabilitiesToAssets: data.liabilitiesToAssets,
