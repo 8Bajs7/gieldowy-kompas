@@ -255,7 +255,7 @@ stock.fundamentalsError = null;
 stock.signal = data.valuationSignal || "Dane SEC dostępne";
 stock.signalType = "b-blue";
 
-success++;
+successes++;
    }catch(err){
      stock.fundamentalsError="Nie udało się pobrać danych z SEC. Sprawdź konfigurację SEC_USER_AGENT w Cloudflare Worker i spróbuj ponownie.";
      stock.score=null;
